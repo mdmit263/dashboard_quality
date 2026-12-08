@@ -1462,16 +1462,20 @@ function renderRootCause(){
 
   const container = $('#rootCauseChart'); container.innerHTML='';
 
-  const colW = 84, padTop = 34, padBottom = 62, padL = 54, padR = 54, plotH = 320;
+  const colW = 44, padTop = 34, padBottom = 62, padL = 54, padR = 54, plotH = 320;
   const plotWmin = cats.length*colW;
   const containerW = contentWidth(container) || 900;
   const plotW = Math.max(plotWmin, containerW - padL - padR);
   const colWActual = plotW/cats.length;
   const W = padL + plotW + padR;
   const H = padTop + plotH + padBottom;
-  const labelLines = cats.map(c=>wrapLabel(c.name, colWActual-14));
+  // fit every category into the visible width: shrink the label font as columns get narrower
+  const lblPx = colWActual>=84 ? 11 : (colWActual>=70 ? 10 : (colWActual>=58 ? 9 : 8));
+  const lblFont = FONT_LABEL.replace('11px', lblPx+'px');
+  const lblGap = Math.round(lblPx*1.2);
+  const labelLines = cats.map(c=>wrapLabel(c.name, colWActual-(colWActual>=84?14:4), lblFont));
   const maxLabelLines = Math.max(...labelLines.map(l=>l.length));
-  const H2 = padTop + plotH + 20 + maxLabelLines*13 + 12;
+  const H2 = padTop + plotH + 20 + maxLabelLines*lblGap + 12;
 
   const maxCount = Math.max(...cats.map(c=>c.count));
   const niceMax = Math.ceil(maxCount/20)*20 || maxCount;
@@ -1515,11 +1519,11 @@ function renderRootCause(){
     vlabel.textContent = c.count;
     svg.appendChild(vlabel);
     // x-axis category label — wrapped onto multiple lines, never truncated
-    const xlabel = svgEl('text',{x:cx,y:padTop+plotH+20,class:'hbar-label','text-anchor':'middle'});
+    const xlabel = svgEl('text',{x:cx,y:padTop+plotH+20,class:'hbar-label','text-anchor':'middle',style:'font-size:'+lblPx+'px'});
     labelLines[i].forEach((line,li)=>{
       const tspan = document.createElementNS(NS,'tspan');
       tspan.setAttribute('x', cx);
-      tspan.setAttribute('dy', li===0 ? 0 : 13);
+      tspan.setAttribute('dy', li===0 ? 0 : lblGap);
       tspan.textContent = line;
       xlabel.appendChild(tspan);
     });
